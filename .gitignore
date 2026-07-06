@@ -1,0 +1,17 @@
+rag.conf
+.env
+*.log
+*.pid
+__pycache__/
+*.pyc
+venv/
+qdrant_storage/
+data/
+consume/
+documents/
+exports/
+
+# Reale projektspezifische Prompt-Dateien enthalten oft personenbezogene
+# Daten (Adressen, Namen) -- nur die *.example.md-Vorlage gehoert ins Repo.
+clawrag/prompts/*
+!clawrag/prompts/*.example.md

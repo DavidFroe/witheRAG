@@ -1,0 +1,79 @@
+services:
+  broker:
+    image: docker.io/library/redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: redis-cli ping
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  db:
+    image: docker.io/library/postgres:17-alpine
+    restart: unless-stopped
+    volumes:
+      - ./data/pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: paperless
+    healthcheck:
+      test: pg_isready -U paperless -d paperless
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  gotenberg:
+    image: docker.io/gotenberg/gotenberg:8
+    restart: unless-stopped
+    command:
+      - "gotenberg"
+      - "--chromium-disable-routes=true"
+
+  tika:
+    image: docker.io/apache/tika:latest
+    restart: unless-stopped
+
+  webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.0.0-beta.rc1
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      broker:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      gotenberg:
+        condition: service_started
+      tika:
+        condition: service_started
+    volumes:
+      - ./data/data:/usr/src/paperless/data
+      - ./data/media:/usr/src/paperless/media
+      - ./documents:/usr/src/paperless/documents
+      - ./consume:/usr/src/paperless/consume
+      - ./exports:/usr/src/paperless/export
+      - ./data/tmp:/tmp/paperless
+    env_file: .env
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBHOST: db
+      PAPERLESS_CREATE_ADMIN: "1"
+      PAPERLESS_ADMIN_USER: admin
+      PAPERLESS_ADMIN_PASSWORD: admin
+      PAPERLESS_TIME_ZONE: Europe/Berlin
+      PAPERLESS_CONSUMER_POLLING: "1"
+      PAPERLESS_TMP_DIR: /tmp/paperless
+      CELERY_BROKER_URL: redis://broker:6379/1
+      PAPERLESS_TIKA_ENABLED: "1"
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
+      PAPERLESS_TIKA_ENDPOINT: http://tika:9998
+    ports:
+      - "8005:8000"
+    healthcheck:
+      test: curl -f http://localhost:8000/api/health/
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s

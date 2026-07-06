@@ -1,0 +1,37 @@
+# rag.conf -- zentrale Konfiguration fuer ClawRAG (Paperless -> RAG Automatisierung)
+# Kopieren nach rag.conf (ausserhalb der Versionskontrolle, siehe .gitignore)
+# und die Platzhalter durch echte Werte ersetzen.
+#
+# Wird von clawrag/config.py als env_file gelesen (Format wie .env, Prefix CLAWRAG_).
+
+# Paperless
+CLAWRAG_PAPERLESS_URL=http://localhost:8005
+CLAWRAG_PAPERLESS_TOKEN=replace-with-paperless-api-token
+# Geheimnis, das Paperless beim Webhook-Aufruf mitschickt (Header X-Webhook-Secret).
+# Verhindert, dass irgendwer von aussen beliebige Dokumente in eine Collection drueckt.
+CLAWRAG_PAPERLESS_WEBHOOK_SECRET=replace-with-random-secret
+# Basisverzeichnis, dessen Unterordner-Namen die Projekt-/Tag-Namen liefern.
+# Neuer Unterordner = neues Projekt, ohne dass hier etwas geaendert werden muss.
+CLAWRAG_PAPERLESS_CONSUME_DIR=/home/klauski/paperless/consume
+
+# Qdrant / Projekte
+CLAWRAG_QDRANT_URL=http://localhost:6333
+CLAWRAG_QDRANT_COLLECTION_PREFIX=paperless
+
+# Remote AI Server (OpenAI-kompatibles Embeddings+Chat-Backend)
+CLAWRAG_AI_BASE_URL=http://localhost:8081/v1
+CLAWRAG_AI_USER=change-me
+CLAWRAG_EMBEDDING_MODEL=bge-m3
+CLAWRAG_CHAT_MODEL=change-me
+CLAWRAG_EMBEDDING_DIM=1024
+
+# Chunking
+CLAWRAG_CHUNK_SIZE_WORDS=500
+CLAWRAG_CHUNK_OVERLAP_WORDS=50
+
+# Retrieval
+CLAWRAG_TOP_K=10
+
+# Admin-Zugriff (Dashboard): umgeht die Gruppen-Projekt-Bindung
+# bewusst -- nur fuer den Betreiber, nie an Bot/Chat-Gruppen weitergeben.
+CLAWRAG_ADMIN_SECRET=replace-with-random-secret
