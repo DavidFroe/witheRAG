@@ -1,8 +1,13 @@
+import os
 from pathlib import Path
 
 from pydantic_settings import BaseSettings
 
-RAG_CONF_PATH = "/home/klauski/rag.conf"
+# Pfad zur rag.conf: per Umgebungsvariable CLAWRAG_CONF uebersteuerbar,
+# Default liegt neben dieser Datei (kein fester Benutzerpfad).
+RAG_CONF_PATH = os.environ.get(
+    "CLAWRAG_CONF", str(Path(__file__).resolve().parent / "rag.conf")
+)
 
 
 class Settings(BaseSettings):
@@ -12,7 +17,8 @@ class Settings(BaseSettings):
     paperless_webhook_secret: str = ""
     # Projekte = Unterordner dieses Verzeichnisses. Ein neuer Unterordner ist
     # automatisch ein neues Projekt -- siehe project_dirs()/known_projects().
-    paperless_consume_dir: str = "/home/klauski/paperless/consume"
+    # Kein fester Benutzerpfad: muss ueber rag.conf/Umgebung gesetzt werden.
+    paperless_consume_dir: str = ""
 
     # Qdrant
     qdrant_url: str = "http://localhost:6333"
@@ -24,6 +30,10 @@ class Settings(BaseSettings):
     # Remote AI Server (OpenAI-kompatibles Embeddings+Chat-Backend)
     ai_base_url: str = "http://localhost:8081/v1"
     ai_user: str = "changeme"
+    # QuiteQue verlangt pro Aufruf neben X-OwlTrail-User/X-User auch
+    # X-Agent-Tool und X-Project (fehlender Pflicht-Header -> HTTP 400).
+    ai_agent_tool: str = "clawrag"
+    ai_project: str = "brain"
     embedding_model: str = "bge-m3"
     chat_model: str = "120"
     embedding_dim: int = 1024
@@ -53,6 +63,8 @@ def known_projects() -> set[str]:
     auftaucht (z.B. weil der Bot eine neue Signalgruppe sieht) -- ohne dass
     hier irgendwas konfiguriert werden muss.
     """
+    if not settings.paperless_consume_dir:      # nicht gesetzt: Path("") waere das aktuelle Verzeichnis
+        return set()
     base = Path(settings.paperless_consume_dir)
     if not base.is_dir():
         return set()

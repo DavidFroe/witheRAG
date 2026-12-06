@@ -125,7 +125,7 @@ async def rewrite_query_for_retrieval(client: httpx.AsyncClient, question: str) 
         "ohne Anfuehrungszeichen, ohne Erklaerung, ohne Satzzeichen am Ende."
     )
     try:
-        rewritten = await chat_complete(client, prompt)
+        rewritten = await chat_complete(client, prompt, context="rewrite")
         rewritten = rewritten.strip().strip('"')
         return rewritten or question
     except Exception:
@@ -175,8 +175,22 @@ class IngestResponse(BaseModel):
 # --------------------------------------------------------------------------
 # AI-Server Helpers (owltrail -> QuiteQue -> owlAPI)
 # --------------------------------------------------------------------------
-def _ai_headers() -> dict:
-    return {"X-OwlTrail-User": settings.ai_user, "Content-Type": "application/json"}
+def _ai_headers(context: str = "") -> dict:
+    """QuiteQue verlangt fuer Chat- und Embedding-Aufrufe alle fuenf X-Header
+    (fehlender Header -> HTTP 400): X-OwlTrail-User, X-User, X-Agent-Tool,
+    X-Project, X-Request-Context. `context` kennzeichnet den Zweck des
+    Aufrufs (embed/rewrite/classify/answer) und wird als X-Request-Context
+    mitgeschickt."""
+    headers = {
+        "X-OwlTrail-User": settings.ai_user,
+        "X-User": settings.ai_user,
+        "X-Agent-Tool": settings.ai_agent_tool,
+        "X-Project": settings.ai_project,
+        "Content-Type": "application/json",
+    }
+    if context:
+        headers["X-Request-Context"] = context
+    return headers
 
 
 EMBED_BATCH_SIZE = 16
@@ -202,7 +216,7 @@ async def embed_texts(client: httpx.AsyncClient, texts: list[str]) -> list[list[
             try:
                 resp = await client.post(
                     f"{settings.ai_base_url}/embeddings",
-                    headers=_ai_headers(),
+                    headers=_ai_headers("embed"),
                     json={"model": settings.embedding_model, "input": batch},
                     # Backend-Team misst bis zu 6.1s pro 1500-Token-Chunk warm,
                     # unter chronisch dichter CPU-Last (PMC-VMs+SJ+B35) auch
@@ -228,7 +242,7 @@ async def embed_texts(client: httpx.AsyncClient, texts: list[str]) -> list[list[
     return embeddings
 
 
-async def chat_complete(client: httpx.AsyncClient, prompt: str) -> str:
+async def chat_complete(client: httpx.AsyncClient, prompt: str, context: str = "") -> str:
     # settings.chat_model (PA-27B-Thinking) reasoned standardmaessig in einer
     # sichtbaren <think>-Kette, bevor die eigentliche Antwort kommt -- bei
     # RAG-Antworten (Kontext liegt schon fertig vor, reine Extraktion +
@@ -241,7 +255,7 @@ async def chat_complete(client: httpx.AsyncClient, prompt: str) -> str:
     # komplett aus statt sie nur zu kuerzen.
     resp = await client.post(
         f"{settings.ai_base_url}/chat/completions",
-        headers=_ai_headers(),
+        headers=_ai_headers(context),
         json={
             "model": settings.chat_model,
             "messages": [
@@ -380,7 +394,7 @@ async def classify_document(client: httpx.AsyncClient, title: str, text: str) ->
     # nie wieder automatisch. Deshalb hier ebenfalls retryen.
     for attempt in range(EMBED_MAX_RETRIES):
         try:
-            raw = await chat_complete(client, prompt)
+            raw = await chat_complete(client, prompt, context="classify")
             cleaned = raw.strip()
             if cleaned.startswith("```"):
                 cleaned = cleaned.strip("`")
@@ -925,7 +939,7 @@ async def query(
                 f"Kontext:\n{context}\n\n"
                 f"Frage: {expanded_question}"
             )
-            answer = await chat_complete(client, prompt)
+            answer = await chat_complete(client, prompt, context="answer")
     except httpx.HTTPStatusError as exc:
         raise HTTPException(
             status_code=502, detail=f"Upstream-Fehler: {exc.response.text}"

@@ -12,11 +12,12 @@ Manuell laufen lassen, kein Cron -- Gegenstueck zu reconcile_rag.py.
 import asyncio
 import logging
 import sys
+from pathlib import Path
 
 import httpx
 from qdrant_client import AsyncQdrantClient
 
-sys.path.insert(0, "/home/klauski/clawrag")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import known_projects, settings  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")

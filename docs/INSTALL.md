@@ -24,8 +24,10 @@ docker compose up -d
 - `webserver` -- das Paperless-ngx All-in-one-Image (Web + Celery-Worker +
   Celery-Beat + Consumer, verwaltet per s6-overlay als ein Container).
 
-Admin-Login danach: `admin` / `admin` (in `docker-compose.yml` gesetzt --
-im Paperless-UI unter Benutzer sofort aendern).
+Admin-Login danach: Benutzer `admin`, Passwort wie in `docker-compose.yml`
+gesetzt (`PAPERLESS_ADMIN_PASSWORD`) -- vor dem ersten Start durch ein
+eigenes, starkes Passwort ersetzen und im Paperless-UI unter *Benutzer*
+pruefen.
 
 Unterhalb von `paperless/consume/` legt jeder Unterordner automatisch ein
 neues "Projekt" an (Tag-Name = Ordnername, siehe
@@ -52,8 +54,9 @@ python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 
-cp rag.conf.example /home/klauski/rag.conf   # oder ein anderer Pfad --
-# siehe RAG_CONF_PATH in config.py, dort ggf. anpassen
+cp rag.conf.example rag.conf   # liegt standardmaessig neben config.py
+# (Pfad ueber Umgebungsvariable CLAWRAG_CONF uebersteuerbar, siehe
+# RAG_CONF_PATH in config.py)
 # rag.conf mit echten Werten fuellen: Paperless-Token, Webhook-Secret,
 # Admin-Secret (z.B. je `openssl rand -hex 32`), AI-Backend-URL/Modelle.
 
@@ -66,7 +69,7 @@ API-Token) oder per API:
 
 ```bash
 curl -s -X POST http://localhost:8005/api/token/ \
-  -d "username=admin&password=admin"
+  -d "username=admin&password=<eigens_passwort>"
 ```
 
 ### systemd-Unit (empfohlen, ueberlebt Reboots)
@@ -82,9 +85,9 @@ After=network.target docker.service
 
 [Service]
 Type=simple
-User=klauski
-WorkingDirectory=/home/klauski/clawrag
-ExecStart=/home/klauski/clawrag/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8090
+User=<benutzer>
+WorkingDirectory=<pfad>/clawrag
+ExecStart=<pfad>/clawrag/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8090
 Restart=on-failure
 RestartSec=5
 
@@ -168,7 +171,7 @@ crontab -e
 ```
 
 ```cron
-17 3 * * * cd /home/klauski/clawrag && source venv/bin/activate && python3 reconcile_rag.py >> /home/klauski/clawrag/reconcile.log 2>&1
+17 3 * * * cd <pfad>/clawrag && source venv/bin/activate && python3 reconcile_rag.py >> <pfad>/clawrag/reconcile.log 2>&1
 ```
 
 `backfill_missing.py` ist bewusst NICHT als Cron eingetragen -- manuell

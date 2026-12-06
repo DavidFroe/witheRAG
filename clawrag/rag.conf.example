@@ -12,7 +12,8 @@ CLAWRAG_PAPERLESS_TOKEN=replace-with-paperless-api-token
 CLAWRAG_PAPERLESS_WEBHOOK_SECRET=replace-with-random-secret
 # Basisverzeichnis, dessen Unterordner-Namen die Projekt-/Tag-Namen liefern.
 # Neuer Unterordner = neues Projekt, ohne dass hier etwas geaendert werden muss.
-CLAWRAG_PAPERLESS_CONSUME_DIR=/home/klauski/paperless/consume
+# (absoluter Pfad zum Paperless-Consume-Ordner eintragen, z.B. ./paperless/consume)
+CLAWRAG_PAPERLESS_CONSUME_DIR=/pfad/zu/paperless/consume
 
 # Qdrant / Projekte
 CLAWRAG_QDRANT_URL=http://localhost:6333
