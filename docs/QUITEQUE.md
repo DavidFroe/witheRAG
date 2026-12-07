@@ -2,7 +2,7 @@
 
 ClawRAG spricht ein OpenAI-kompatibles Backend. In der Zielumgebung ist das
 **QuiteQue** (`$OWL_BASE_URL`, OpenAI-kompatibel unter `/v1`), das als
-Middleware vor die eigentlichen Modelle (owlAPI/Ollama) schaltet.
+Middleware vor die eigentlichen Modelle (Modell-Backend/Ollama) schaltet.
 
 ## Pflicht-Header
 

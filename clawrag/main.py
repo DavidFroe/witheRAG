@@ -173,7 +173,7 @@ class IngestResponse(BaseModel):
 
 
 # --------------------------------------------------------------------------
-# AI-Server Helpers (owltrail -> QuiteQue -> owlAPI)
+# AI-Server Helpers (Basis-URL -> QuiteQue -> Modell-Backend)
 # --------------------------------------------------------------------------
 def _ai_headers(context: str = "") -> dict:
     """QuiteQue verlangt fuer Chat- und Embedding-Aufrufe alle fuenf X-Header
@@ -204,8 +204,9 @@ async def embed_texts(client: httpx.AsyncClient, texts: list[str]) -> list[list[
     Gutachten mit hunderten Chunks) liefert der AI-Server bei einem
     Mammut-Request mit allen Chunks sonst kommentarlos 502 Bad Gateway.
 
-    Die Remote-Kette (owltrail -> QuiteQue -> owlAPI/Ollama) ist bekannt
-    instabil und liefert auch im "gesunden" Zustand gelegentlich einzelne
+    Die Remote-Kette (Basis-URL -> QuiteQue -> Modell-Backend/Ollama) ist
+    bekannt instabil und liefert auch im "gesunden" Zustand gelegentlich
+    einzelne
     502er -- pro Batch mit Backoff retryen, statt gleich das ganze Dokument
     als fehlgeschlagen zu werten (wichtig fuer den 201-Dokumente-Backfill,
     wo das sonst staendig Einzelfaelle nochmal anstossen wuerde)."""
@@ -268,7 +269,7 @@ async def chat_complete(client: httpx.AsyncClient, prompt: str, context: str = "
         timeout=300,
     )
     resp.raise_for_status()
-    # owltrail fuegt ": heartbeat\n\n" Kommentarzeilen vor der echten
+    # Das Gateway fuegt ": heartbeat\n\n" Kommentarzeilen vor der echten
     # JSON-Antwort ein, wenn das Backend >15s braucht (Cold-Load-Modelle).
     cleaned = "\n".join(
         line for line in resp.text.split("\n") if not line.startswith(":")

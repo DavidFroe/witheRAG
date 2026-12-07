@@ -6,7 +6,7 @@ sind (z. B. Loeschung direkt im Paperless-Web-UI).
 
 Paperless bietet keinen "Dokument geloescht"-Workflow-Trigger -- daher
 periodischer Abgleich statt Event-getriebener Sync. Per Cron geplant
-(siehe crontab -u klauski), nicht event-basiert.
+(siehe crontab -e), nicht event-basiert.
 """
 import asyncio
 import logging

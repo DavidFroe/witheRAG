@@ -71,8 +71,9 @@ Betrieb (Cronjobs, Backfill, Troubleshooting): [docs/OPERATIONS.md](docs/OPERATI
   `backfill_missing.py` (manuell) holt Dokumente nach, die z.B. waehrend
   eines ClawRAG-Ausfalls consumed, aber nie indexiert wurden.
 
-## Lizenz / Kontext
+## Lizenz
 
-Privates Betriebswerkzeug, kein allgemeines Produkt. Konfigurationsdateien mit
-echten Zugangsdaten (`rag.conf`, `.env`) sind bewusst nicht Teil dieses
-Repos -- siehe `.example`-Dateien.
+MIT-Lizenz, siehe [LICENSE](LICENSE). Konfigurationsdateien mit echten
+Zugangsdaten (`rag.conf`, `.env`) sind bewusst nicht Teil dieses Repos --
+vor dem ersten Start die Platzhalter in den `.example`-Dateien durch eigene
+Werte ersetzen.
